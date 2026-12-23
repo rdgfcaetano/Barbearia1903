@@ -83,20 +83,21 @@
     historico: r.historico
   });
 
+  const SESSION_KEY = 'b1903:sessao';
+  const getToken = () => localStorage.getItem(SESSION_KEY);
+  user = getToken() ? {} : null;
+  authKnown = true;
+
   function friendly(err) {
     const m = (err && err.message) || '';
-    if (/Invalid login credentials/i.test(m)) return 'E-mail ou senha incorretos.';
-    if (/Email not confirmed/i.test(m)) return 'Esse e-mail ainda não foi confirmado na Supabase.';
-    if (/rate limit|too many/i.test(m)) return 'Muitas tentativas. Espere um pouco e tente de novo.';
-    if (/Sem permissão/i.test(m)) return 'Esta conta não tem permissão para mexer na fila.';
-    if (/inválid|desconhecida/i.test(m)) return m;
+    if (/tentativas|expirada|inválid|desconhecida/i.test(m)) return m;
     if (/fetch|network/i.test(m)) return 'Sem conexão com a internet.';
     return 'Não foi possível salvar. Tente de novo.';
   }
 
   import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm').then(({ createClient }) => {
     const client = createClient(sb.url, sb.anonKey, {
-      auth: { persistSession: true, autoRefreshToken: true, storageKey: 'b1903:auth' }
+      auth: { persistSession: false, autoRefreshToken: false }
     });
 
     async function refresh() {
@@ -130,39 +131,44 @@
       if (document.visibilityState === 'visible') { refresh(); if (!connected) connect(); }
     });
 
-    client.auth.onAuthStateChange((_event, session) => {
-      user = session ? session.user : null;
+    function dropSession() {
+      localStorage.removeItem(SESSION_KEY);
+      user = null;
       authEmit();
-    });
+    }
 
     impl.action = async (tipo, extra) => {
       const { data, error } = await client.rpc('fila_acao', {
+        p_token: getToken(),
         p_tipo: tipo,
         p_n: extra.n == null ? null : extra.n,
         p_status: extra.status || null
       });
       if (error) {
-        if (error.code === '42501' || /JWT/i.test(error.message)) {
-          // sessão expirou ou conta sem permissão
-          if (/JWT/i.test(error.message)) await client.auth.signOut();
-        }
+        if (error.code === '28000') dropSession();
         throw new Error(friendly(error));
       }
       state = fromRow(Array.isArray(data) ? data[0] : data);
       emit();
       return state;
     };
-    impl.signIn = async (email, senha) => {
-      const { error } = await client.auth.signInWithPassword({ email: String(email).trim(), password: senha });
+    impl.signIn = async (usuario, senha) => {
+      const { data, error } = await client.rpc('painel_entrar', { p_usuario: String(usuario || ''), p_senha: String(senha || '') });
       if (error) throw new Error(friendly(error));
+      if (!data) throw new Error('Usuário ou senha incorretos.');
+      localStorage.setItem(SESSION_KEY, data);
+      user = {};
+      authEmit();
     };
-    impl.signOut = async () => { await client.auth.signOut(); };
+    impl.signOut = async () => {
+      const token = getToken();
+      dropSession();
+      if (token) await client.rpc('painel_sair', { p_token: token });
+    };
 
     resolveReady();
   }).catch((e) => {
     console.error('[Store] não foi possível carregar a Supabase', e);
     setConnected(false);
-    authKnown = true;
-    authEmit();
   });
 })();

@@ -15,6 +15,6 @@
 window.BARBEARIA_CONFIG = {
   supabase: null,
 
-  // PIN do painel no modo demonstração (no modo real o barbeiro entra com e-mail e senha)
+  // PIN do painel no modo demonstração (no modo real o barbeiro entra com usuário e senha)
   demoPin: '1903'
 };
