@@ -7,54 +7,56 @@ Site em que o barbeiro atualiza a senha que está atendendo e os clientes acompa
 | `index.html` | Clientes | Mostra a senha atual num painel de LED, a posição do cliente na fila e as últimas chamadas. |
 | `painel.html` | Barbeiro | Botão "Chamar próxima", voltar uma, definir número, status (aberto/pausa/fechado) e "começar novo dia". |
 
+**Como funciona:** o site é só front-end, hospedado na **Vercel**. Os dados ficam na **Supabase**, que guarda a senha atual, avisa os celulares em tempo real e faz o login do barbeiro. Não tem servidor próprio.
+
 ## Testar agora (modo demonstração)
 
 Abra `painel.html` numa aba (PIN: **1903**) e `index.html` em outra. Ao chamar a próxima senha no painel, a página do cliente muda na hora.
-Nesse modo os dados ficam só no seu navegador. Para os clientes verem de casa, siga os passos abaixo.
+Nesse modo os dados ficam só no seu navegador. Para os clientes verem de casa, configure a Supabase.
 
-## Colocar no ar (grátis, ~15 minutos)
-
-O site usa o **Firebase** (do Google, plano gratuito) para guardar a senha atual e avisar todos os celulares quando ela muda.
+## Configurar a Supabase (grátis, ~10 minutos)
 
 ### 1. Criar o projeto
-1. Acesse <https://console.firebase.google.com> e clique em **Criar projeto** (ex.: `barbearia-1903`). O Google Analytics pode ficar desligado.
-2. No menu **Criação → Realtime Database**, clique em **Criar banco de dados**, escolha a região dos EUA e o **modo bloqueado**.
+1. Acesse <https://supabase.com/dashboard>, entre e clique em **New project**.
+2. Dê um nome (ex.: `barbearia-1903`), crie uma senha do banco (guarde, mas o site não usa) e escolha a região **South America (São Paulo)**.
 
 ### 2. Criar o login do barbeiro
-1. Menu **Criação → Authentication → Vamos começar**.
-2. Em **Método de login**, ative **E-mail/senha**.
-3. Na aba **Usuários**, clique em **Adicionar usuário** e cadastre o e-mail e a senha do barbeiro.
-4. Na lista de usuários, copie o **UID do usuário** (um código tipo `Xy12AbC...`).
-5. Abra `database.rules.json` e troque `COLE_AQUI_O_UID_DO_BARBEIRO` por esse código.
-6. Volte ao **Realtime Database → aba Regras**, apague o que estiver lá, cole o conteúdo de `database.rules.json` e clique em **Publicar**.
+1. Menu **Authentication → Users → Add user → Create new user**.
+2. Coloque o e-mail e a senha do barbeiro e marque **Auto Confirm User**.
+3. Opcional: em **Authentication → Sign In / Providers**, desligue **Allow new users to sign up**.
+   Mesmo sem isso, só o e-mail cadastrado no passo 3 consegue mexer na fila.
 
-Resultado: qualquer pessoa pode *ver* a senha, mas só a conta do barbeiro pode *mudar*.
+### 3. Criar o banco
+1. Abra o arquivo `supabase.sql` e troque `barbeiro@exemplo.com` pelo e-mail do passo 2.
+2. Na Supabase, menu **SQL Editor → New query**, cole o arquivo inteiro e clique em **Run**.
+   O resultado deve ser "Success. No rows returned".
 
-### 3. Ligar o site ao Firebase
-1. Na engrenagem **Configurações do projeto → Seus apps**, clique no ícone **`</>`** (Web) e registre o app.
-2. O Firebase mostra um bloco `firebaseConfig`. Copie os valores para `js/config.js`:
+### 4. Ligar o site à Supabase
+1. Menu **Project Settings → API** (ou o botão **Connect**). Copie a **Project URL** e a chave **anon public**.
+2. Cole em `js/config.js`:
 
 ```js
 window.BARBEARIA_CONFIG = {
-  firebase: {
-    apiKey: "AIza...",
-    authDomain: "barbearia-1903.firebaseapp.com",
-    databaseURL: "https://barbearia-1903-default-rtdb.firebaseio.com",
-    projectId: "barbearia-1903",
-    appId: "1:...:web:..."
+  supabase: {
+    url: 'https://abcdefghijkl.supabase.co',
+    anonKey: 'eyJhbGciOi...'
   },
   demoPin: '1903'
 };
 ```
 
-> Se o `databaseURL` não aparecer no bloco, copie o endereço que aparece no topo da página do Realtime Database.
-> Essas chaves podem ficar públicas: quem protege os dados são as regras do passo 1.
+> A chave **anon** pode ficar pública. Quem protege os dados são as regras do `supabase.sql`: qualquer pessoa pode *ver* a fila, mas só o barbeiro logado pode *mudar*.
+> **Nunca** cole a chave `service_role` no site.
 
-### 4. Publicar o site
-O site está hospedado na **Vercel**, ligado a este repositório do GitHub: cada `git push` na branch `main` publica a nova versão sozinho.
+3. Faça commit e push. A Vercel publica sozinha.
+
+> Plano grátis: a Supabase pausa projetos que passam cerca de uma semana sem uso. Com a barbearia usando todo dia, isso não acontece. Se acontecer, um e-mail avisa e basta clicar em **Restore** no painel da Supabase.
+
+## Hospedagem (Vercel)
+O site está ligado a este repositório: cada `git push` na branch `main` publica a nova versão.
 Para configurar do zero: em <https://vercel.com/new>, importe o repositório, deixe **Framework Preset = Other**, sem comando de build, e clique em **Deploy**.
 
-Depois:
+Links:
 - **Clientes:** o link principal. Vale um QR Code no balcão ou colado no papel da senha.
 - **Barbeiro:** `link/painel.html`. No celular dele, use "Adicionar à tela inicial" para virar um ícone.
 
@@ -68,13 +70,14 @@ Dica: no painel, ative **Manter tela ligada** para o celular não apagar no balc
 
 ## Estrutura
 ```
-index.html            página dos clientes
-painel.html           painel do barbeiro
-css/style.css         identidade visual
-js/config.js          configuração (Firebase)
-js/store.js           leitura/gravação dos dados (Firebase ou demonstração)
-js/led.js             painel de LED em SVG
-js/cliente.js         lógica da página dos clientes
-js/painel.js          lógica do painel
-database.rules.json   regras de segurança do banco
+index.html        página dos clientes
+painel.html       painel do barbeiro
+css/style.css     identidade visual
+js/config.js      configuração (Supabase)
+js/fila.js        regras da fila (modo demonstração)
+js/store.js       leitura/gravação dos dados (Supabase ou demonstração)
+js/led.js         painel de LED em SVG
+js/cliente.js     lógica da página dos clientes
+js/painel.js      lógica do painel
+supabase.sql      tabela, permissões e função do banco
 ```

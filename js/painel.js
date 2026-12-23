@@ -34,7 +34,7 @@
     btn.disabled = true;
     btn.textContent = 'Entrando…';
     try {
-      await Store.signIn($('#email').value.trim(), $('#pass').value);
+      await Store.signIn($('#email').value, $('#pass').value);
       $('#pass').value = '';
     } catch (err) {
       $('#loginErr').textContent = err.message || 'Não foi possível entrar.';
@@ -95,17 +95,18 @@
     toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
   }
 
-  async function act(fn, okMsg) {
+  async function act(tipo, extra, okMsg) {
     if (busy) return false;
     busy = true;
     if (navigator.vibrate) navigator.vibrate(12);
     try {
-      const res = await Store.update(fn);
+      const res = await Store.action(tipo, extra);
       if (okMsg) toast(typeof okMsg === 'function' ? okMsg(res) : okMsg);
       return true;
     } catch (e) {
       console.error(e);
-      toast('Não foi possível salvar. Confira a internet.', true);
+      toast(e.message && !/^Erro \d/.test(e.message) ? e.message : 'Não foi possível salvar. Confira a internet.', true);
+      if (state) render(); // desfaz a seleção visual se não salvou
       return false;
     } finally {
       setTimeout(() => { busy = false; }, 350);
@@ -113,15 +114,7 @@
   }
 
   function callNext() {
-    act((s) => {
-      const n = s.atual + 1;
-      return {
-        ...s,
-        atual: n,
-        status: s.status === 'fechado' ? 'aberto' : s.status,
-        historico: [{ n, t: Date.now() }, ...s.historico].slice(0, 8)
-      };
-    }, (r) => 'Senha ' + pad(r.atual) + ' chamada').then((ok) => {
+    act('proxima', null, (r) => 'Senha ' + pad(r.atual) + ' chamada').then((ok) => {
       if (ok) {
         const c = $('#ledCase');
         c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash');
@@ -131,11 +124,7 @@
 
   function goBack() {
     if (!state || state.atual <= 0) return;
-    act((s) => ({
-      ...s,
-      atual: Math.max(0, s.atual - 1),
-      historico: s.historico[0] && s.historico[0].n === s.atual ? s.historico.slice(1) : s.historico
-    }), (r) => r.atual ? 'Voltou para a ' + pad(r.atual) : 'Voltou para o início');
+    act('voltar', null, (r) => r.atual ? 'Voltou para a ' + pad(r.atual) : 'Voltou para o início');
   }
 
   const nextBtn = $('#next');
@@ -157,7 +146,7 @@
     r.addEventListener('change', () => {
       const v = r.value;
       const msg = { aberto: 'Barbearia aberta', pausa: 'Pausa ativada', fechado: 'Barbearia fechada' }[v];
-      act((s) => ({ ...s, status: v }), msg);
+      act('status', { status: v }, msg);
     });
   });
 
@@ -179,11 +168,7 @@
       return;
     }
     dlgSet.close();
-    act((s) => ({
-      ...s,
-      atual: n,
-      historico: n > 0 ? [{ n, t: Date.now() }, ...s.historico.filter((x) => x.n !== n)].slice(0, 8) : s.historico
-    }), 'Senha definida: ' + pad(n));
+    act('definir', { n }, 'Senha definida: ' + pad(n));
   });
 
   /* Novo dia */
@@ -192,7 +177,7 @@
   $('#resetForm').addEventListener('submit', (e) => {
     e.preventDefault();
     dlgReset.close();
-    act((s) => ({ ...s, atual: 0, historico: [] }), 'Novo dia: fila zerada');
+    act('zerar', null, 'Novo dia: fila zerada');
   });
 
   document.querySelectorAll('[data-close]').forEach((b) =>
