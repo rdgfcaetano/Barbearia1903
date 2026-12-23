@@ -20,18 +20,15 @@ Nesse modo os dados ficam só no seu navegador. Para os clientes verem de casa, 
 1. Acesse <https://supabase.com/dashboard>, entre e clique em **New project**.
 2. Dê um nome (ex.: `barbearia-1903`), crie uma senha do banco (guarde, mas o site não usa) e escolha a região **South America (São Paulo)**.
 
-### 2. Criar o login do barbeiro
-1. Menu **Authentication → Users → Add user → Create new user**.
-2. Coloque o e-mail e a senha do barbeiro e marque **Auto Confirm User**.
-3. Opcional: em **Authentication → Sign In / Providers**, desligue **Allow new users to sign up**.
-   Mesmo sem isso, só o e-mail cadastrado no passo 3 consegue mexer na fila.
+### 2. Criar o banco e o login do painel
+1. Na Supabase, menu **SQL Editor → New query**, e cole o conteúdo inteiro do arquivo `supabase.sql`.
+2. **No final do script, já dentro do editor**, troque `barbeiro` pelo usuário que quiser e `TROQUE-ESTA-SENHA` pela senha do painel.
+   Faça isso só no editor, para a senha não ir parar no GitHub.
+3. Clique em **Run**. O resultado deve ser "Success. No rows returned".
 
-### 3. Criar o banco
-1. Abra o arquivo `supabase.sql` e troque `barbeiro@exemplo.com` pelo e-mail do passo 2.
-2. Na Supabase, menu **SQL Editor → New query**, cole o arquivo inteiro e clique em **Run**.
-   O resultado deve ser "Success. No rows returned".
+Para mudar a senha depois, rode de novo só o último bloco do script (o `insert into public.painel_login ...`) com a senha nova.
 
-### 4. Ligar o site à Supabase
+### 3. Ligar o site à Supabase
 1. Menu **Project Settings → API** (ou o botão **Connect**). Copie a **Project URL** e a chave **anon public**.
 2. Cole em `js/config.js`:
 
@@ -45,7 +42,7 @@ window.BARBEARIA_CONFIG = {
 };
 ```
 
-> A chave **anon** pode ficar pública. Quem protege os dados são as regras do `supabase.sql`: qualquer pessoa pode *ver* a fila, mas só o barbeiro logado pode *mudar*.
+> A chave **anon** pode ficar pública. Quem protege os dados são as regras do `supabase.sql`: qualquer pessoa pode *ver* a fila, mas só quem entra no painel com usuário e senha pode *mudar*.
 > **Nunca** cole a chave `service_role` no site.
 
 3. Faça commit e push. A Vercel publica sozinha.
@@ -79,5 +76,5 @@ js/store.js       leitura/gravação dos dados (Supabase ou demonstração)
 js/led.js         painel de LED em SVG
 js/cliente.js     lógica da página dos clientes
 js/painel.js      lógica do painel
-supabase.sql      tabela, permissões e função do banco
+supabase.sql      tabela, permissões, login e funções do banco
 ```

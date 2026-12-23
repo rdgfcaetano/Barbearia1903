@@ -13,7 +13,10 @@
  *   },
  */
 window.BARBEARIA_CONFIG = {
-  supabase: null,
+  supabase: {
+    url: 'https://sofxnbomscyqllgrfqvm.supabase.co',
+    anonKey: 'sb_publishable_1DJa699Ev80a8o5XPbKCUA_UsA-pIvJ'
+  },
 
   // PIN do painel no modo demonstração (no modo real o barbeiro entra com usuário e senha)
   demoPin: '1903'
