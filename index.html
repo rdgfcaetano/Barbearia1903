@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c0b0a">
+  <title>Barbearia 1903 · Acompanhe sua senha</title>
+  <meta name="description" content="Veja de casa qual senha está sendo atendida agora na Barbearia 1903.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c0b0a'/%3E%3Cg fill='%23ff3b2a'%3E%3Ccircle cx='20' cy='18' r='4'/%3E%3Ccircle cx='32' cy='18' r='4'/%3E%3Ccircle cx='44' cy='18' r='4'/%3E%3Ccircle cx='32' cy='30' r='4'/%3E%3Ccircle cx='32' cy='42' r='4'/%3E%3Ccircle cx='20' cy='42' r='4'/%3E%3Ccircle cx='44' cy='42' r='4'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Rye&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="pole" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <header class="brand reveal">
+      <a class="wordmark" href="./" aria-label="Barbearia 1903">
+        <span class="wm-name">Barbearia</span>
+        <span class="wm-year" aria-hidden="true"><i></i>1903<i></i></span>
+      </a>
+      <span class="status" id="status" data-status="">
+        <b></b><span id="statusText">Conectando</span>
+      </span>
+    </header>
+
+    <main>
+      <section class="hero reveal" aria-labelledby="h-atual">
+        <h1 class="eyebrow" id="h-atual">Atendendo agora</h1>
+
+        <div class="led-case" id="ledCase">
+          <div class="led-screen">
+            <svg id="led" role="img" aria-label="Senha atual"></svg>
+          </div>
+          <div class="led-foot">
+            <span>Senha</span>
+            <span class="conn" id="conn"><b></b><span id="connText">Conectando</span></span>
+          </div>
+        </div>
+
+        <p class="hero-msg" id="heroMsg" aria-live="polite">Conectando ao painel da barbearia…</p>
+        <p class="updated" id="updated"></p>
+      </section>
+
+      <section class="card reveal" id="mine" aria-labelledby="h-mine">
+        <!-- Sem senha cadastrada -->
+        <div id="mineForm">
+          <h2 id="h-mine">Acompanhe sua senha</h2>
+          <p class="lead">Digite o número do seu papel e veja quantas pessoas ainda estão na sua frente.</p>
+          <form class="ticket-form" id="form" novalidate>
+            <label class="sr-only" for="inp">Número da sua senha</label>
+            <input class="field-num" id="inp" type="text" inputmode="numeric" pattern="[0-9]*"
+                   maxlength="4" placeholder="Ex.: 045" autocomplete="off" enterkeyhint="go">
+            <button class="btn btn-gold" type="submit">Acompanhar</button>
+          </form>
+        </div>
+
+        <!-- Com senha -->
+        <div id="mineView" hidden>
+          <div class="ticket" aria-hidden="true">
+            <div class="ticket-main">
+              <span class="t-label">Sua senha</span>
+              <span class="t-num" id="tNum">000</span>
+            </div>
+            <div class="ticket-stub">
+              <small>Nº</small>
+              <strong id="tStub">000</strong>
+              <span>1903</span>
+            </div>
+          </div>
+
+          <div class="pos" aria-live="polite">
+            <p class="pos-title" id="posTitle"></p>
+            <p class="pos-sub" id="posSub"></p>
+            <ol class="track" id="track" aria-label="Fila até a sua senha"></ol>
+          </div>
+
+          <div class="mine-actions">
+            <button class="switch" id="alertBtn" type="button" aria-pressed="false">
+              <span class="track-sw" aria-hidden="true"></span>
+              <span>Avisar com som<small>Quando faltar 1 e na sua vez</small></span>
+            </button>
+            <button class="btn btn-link" id="changeBtn" type="button">Trocar senha</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card reveal" aria-labelledby="h-recent">
+        <h2 id="h-recent">Últimas chamadas</h2>
+        <ol class="recent-list" id="recent"></ol>
+        <p class="recent-empty" id="recentEmpty">Nenhuma senha chamada ainda hoje.</p>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="foot-mark">Barbearia <span>1903</span></div>
+      <a class="addr" href="https://www.google.com/maps/search/?api=1&amp;query=Estrada+da+Posse+1903+Sant%C3%ADssimo+Rio+de+Janeiro" target="_blank" rel="noopener">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z" stroke="currentColor" stroke-width="2"/>
+          <circle cx="12" cy="9.5" r="2.5" fill="currentColor"/>
+        </svg>
+        Estrada da Posse, 1903 — Santíssimo
+      </a>
+      <div class="foot-links"><a href="painel.html">Painel do barbeiro</a></div>
+      <p class="demo-note" id="demoNote" hidden>Modo demonstração: as senhas ficam salvas só neste navegador. Veja o README para colocar no ar.</p>
+    </footer>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/led.js"></script>
+  <script src="js/cliente.js"></script>
+</body>
+</html>

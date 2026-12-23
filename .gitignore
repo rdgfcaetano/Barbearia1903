@@ -1,0 +1,7 @@
+# Foto de referência (não usada pelo site)
+*.jpeg
+*.jpg
+
+.vercel
+.DS_Store
+Thumbs.db
